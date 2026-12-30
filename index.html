@@ -101,7 +101,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:36px;displ
 <aside>
   <div class="brand">AI Career <span>Intelligence</span><small>Turn the skills you already have into AI careers, products and safer business growth.</small></div>
   <nav id="nav" aria-label="Platform sections"></nav>
-  <div class="side-foot">One self-contained file. Works offline once saved, and can be hosted free on GitHub Pages.</div>
+  <div class="side-foot">Use it right here in your browser. Nothing you enter leaves your device.</div>
 </aside>
 <main id="main"></main>
 </div>
@@ -188,7 +188,7 @@ var state = {
  skills:{ "Copywriting":1,"Research":1,"Communication":1,"Content creation":1,"Social media management":1,"Education & training":1,"Prompt engineering":1 },
  savedCareers:{}, compare:{}, bookmarks:{}, safetyDone:{}, learnDone:{}, oppFilter:"All", generatedIdea:null, policy:"", automation:""
 };
-var NAV = [["home","Home / My Feed"],["assess","Skills Assessment"],["careers","Career Navigator"],["products","Digital Product Lab"],["opps","Opportunity Radar"],["toolkit","AI Business Toolkit"],["automation","Automation Studio"],["safety","Responsible AI & Safety"],["learn","Learning Centre"],["dashboard","My Growth Dashboard"],["file","Download & GitHub"]];
+var NAV = [["home","Home / My Feed"],["assess","Skills Assessment"],["careers","Career Navigator"],["products","Digital Product Lab"],["opps","Opportunity Radar"],["toolkit","AI Business Toolkit"],["automation","Automation Studio"],["safety","Responsible AI & Safety"],["learn","Learning Centre"],["dashboard","My Growth Dashboard"]];
 /* ---------- Helpers ---------- */
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function skillList(){return Object.keys(state.skills).filter(function(k){return state.skills[k]})}
@@ -209,11 +209,10 @@ function productIdeas(){
    return {p:p,have:have,score:Math.round(have.length/p.need.length*100)};
  }).sort(function(a,b){return b.score-a.score});
 }
-function download(name,text,type){
- var blob=new Blob([text],{type:type||"text/plain"});
- var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
- document.body.appendChild(a);a.click();a.remove();
- setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+function copyText(text){
+ function done(){toast("Copied — paste it wherever you need it")}
+ function fallback(){var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){toast("Copy not available")}ta.remove()}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fallback)}else{fallback()}
 }
 /* ---------- Views ---------- */
 function vHome(){
@@ -223,7 +222,7 @@ function vHome(){
  }).join("");
  return '<section class="hero"><div class="eyebrow">Your personalised feed</div><h1>Your skills already point somewhere. See where.</h1>'
  +'<p class="lede">This platform reads the skills you have today — writing, teaching, selling, building, organising — and turns them into scored AI career paths, digital products you can sell, opportunities to chase, and safer ways to work. No hype, no guaranteed income: just a clear next step.</p>'
- +'<div class="row" style="margin-top:22px"><button class="btn" onclick="go(\'assess\')">Complete my skills assessment</button><button class="btn secondary" onclick="go(\'careers\')">See my career matches</button><button class="btn secondary" onclick="go(\'file\')">Download this file</button></div></section>'
+ +'<div class="row" style="margin-top:22px"><button class="btn" onclick="go(\'assess\')">Complete my skills assessment</button><button class="btn secondary" onclick="go(\'careers\')">See my career matches</button><button class="btn secondary" onclick="go(\'opps\')">Explore opportunities</button></div></section>'
  +'<div class="notice"><b>How to use it:</b> 1) Tick your real skills in the assessment. 2) Open Career Navigator for scored matches, gaps and roadmaps. 3) Save a career, then use Product Lab, Opportunity Radar and Learning Centre for your next moves. The sample profile loaded now is a teacher-creator — change it to yours.</div>'
  +'<div class="section-head"><h2>Top matches for your current profile</h2><p>Based on '+skillList().length+' skills selected. Update the assessment and this feed re-scores instantly.</p></div>'
  +'<div class="grid">'+cards+'</div>'
@@ -291,7 +290,7 @@ function vProducts(){
  var gen=state.generatedIdea?'<pre class="output">'+esc(state.generatedIdea)+'</pre>':"";
  return '<div class="section-head" style="margin-top:0"><div class="eyebrow">Module two</div><h2>Digital Product Lab</h2><p>Products matched to skills you already have. Validate demand before investing weeks — a small paid pre-sale beats a big free launch.</p></div>'
  +'<div class="grid2">'+cards+'</div>'
- +'<div class="card" style="margin-top:22px"><h3>Product idea generator</h3><p>Combines your strongest skills into a concrete concept with outline and launch steps.</p><div class="row" style="margin-top:14px"><button class="btn" onclick="generateIdea()">Generate an idea from my skills</button>'+(state.generatedIdea?'<button class="btn secondary" onclick="download(\'product-idea.md\',state.generatedIdea)">Download idea (.md)</button>':"")+'</div>'+gen+'</div>';
+ +'<div class="card" style="margin-top:22px"><h3>Product idea generator</h3><p>Combines your strongest skills into a concrete concept with outline and launch steps.</p><div class="row" style="margin-top:14px"><button class="btn" onclick="generateIdea()">Generate an idea from my skills</button>'+(state.generatedIdea?'<button class="btn secondary" onclick="copyText(state.generatedIdea)">Copy idea</button>':"")+'</div>'+gen+'</div>';
 }
 function vOpps(){
  var cats=["All","Employment","Funding","Development","Business"];
@@ -316,7 +315,7 @@ function vToolkit(){
  +'<div class="grid2">'+cards+'</div>';
 }
 function vAutomation(){
- var out=state.automation?'<pre class="output">'+esc(state.automation)+'</pre><div class="row" style="margin-top:12px"><button class="btn secondary" onclick="download(\'automation-plan.md\',state.automation)">Download plan (.md)</button></div>':"";
+ var out=state.automation?'<pre class="output">'+esc(state.automation)+'</pre><div class="row" style="margin-top:12px"><button class="btn secondary" onclick="copyText(state.automation)">Copy plan</button></div>':"";
  return '<div class="section-head" style="margin-top:0"><div class="eyebrow">Module five</div><h2>Business Automation Studio</h2><p>Describe a repetitive task in plain words and get a proposed workflow — with human approval points. Nothing here claims an automation is live until you connect and test the tools yourself.</p></div>'
  +'<div class="card" style="margin-top:20px"><label class="field" for="task">Task you want to automate</label><textarea id="task" placeholder="e.g. Every day I copy WhatsApp enquiries into a spreadsheet, reply with prices, and chase people who did not pay"></textarea>'
  +'<div class="row" style="margin-top:14px"><button class="btn" onclick="planAutomation()">Propose my automation</button></div>'+out+'</div>'
@@ -329,7 +328,7 @@ function vSafety(){
    var d=state.safetyDone[i];
    return '<button class="check'+(d?" done":"")+'" onclick="toggleSafety('+i+')" aria-pressed="'+!!d+'"><span class="box">'+(d?"✓":"")+'</span><span><b>'+esc(s[0])+'</b><small>'+esc(s[1])+'</small></span></button>';
  }).join("");
- var pol=state.policy?'<pre class="output">'+esc(state.policy)+'</pre><div class="row" style="margin-top:12px"><button class="btn secondary" onclick="download(\'ai-acceptable-use-policy.md\',state.policy)">Download policy (.md)</button></div>':"";
+ var pol=state.policy?'<pre class="output">'+esc(state.policy)+'</pre><div class="row" style="margin-top:12px"><button class="btn secondary" onclick="copyText(state.policy)">Copy policy</button></div>':"";
  return '<div class="section-head" style="margin-top:0"><div class="eyebrow">Module six</div><h2>Responsible AI & Digital Safety</h2><p>The differentiator: use AI powerfully without leaking data, misleading people, or breaking trust. Frameworks to learn: NIST AI Risk Management Framework, ISO/IEC 42001, the EU AI Act, and your national data protection law.</p></div>'
  +'<div class="card" style="margin-top:20px"><h3>Digital safety self-assessment</h3><p>'+done+' of '+SAFETY.length+' in place.</p><div class="meter"><i style="width:'+Math.round(done/SAFETY.length*100)+'%"></i></div>'+items+'</div>'
  +'<div class="card" style="margin-top:18px"><h3>AI acceptable-use policy generator</h3><p>Guidance for your team — not a substitute for qualified legal or cybersecurity advice.</p>'
@@ -359,15 +358,9 @@ function vDashboard(){
  +'<li><b>Apply / sell:</b> pursue one bookmarked opportunity or pitch one product idea to five people.</li>'
  +'<li><b>Safety:</b> complete one more check in Responsible AI & Safety.</li>'
  +'<li><b>Review:</b> update your skills after every project; watch your match scores move.</li></ul>'
- +'<div class="row" style="margin-top:16px"><button class="btn" onclick="downloadReport()">Download my growth report (.md)</button><button class="btn secondary" onclick="go(\'careers\')">Review career matches</button></div></div>'
+ +'<div class="row" style="margin-top:16px"><button class="btn" onclick="copyReport()">Copy my growth report</button><button class="btn secondary" onclick="go(\'careers\')">Review career matches</button></div></div>'
  +(saved.length?'<div class="notice"><b>Saved careers:</b> '+esc(saved.join(" · "))+'</div>':"")
  +(marks.length?'<div class="notice"><b>Bookmarked opportunities:</b> '+esc(marks.join(" · "))+'</div>':"");
-}
-function vFile(){
- return '<div class="section-head" style="margin-top:0"><div class="eyebrow">Own this platform</div><h2>Download the file & post to GitHub</h2><p>The whole platform is one self-contained HTML file — no server, no database, no build step. Download it, then publish it free with GitHub Pages.</p></div>'
- +'<div class="grid2"><article class="card"><h3>1 · Get the file</h3><p>Downloads this exact page as <b>index.html</b>. Open it in any browser, online or offline.</p><div class="row" style="margin-top:14px"><button class="btn" onclick="downloadSelf()">Download index.html</button><button class="btn secondary" onclick="downloadReport()">Download my report (.md)</button></div></article>'
- +'<article class="card"><h3>2 · Post it to GitHub</h3><ul class="tight"><li>Create a new public repository, e.g. <b>ai-career-intelligence-platform</b>.</li><li>Upload <b>index.html</b> to the repository root (Add file → Upload files).</li><li>Go to <b>Settings → Pages</b>, choose branch <b>main</b>, folder <b>/ (root)</b>, and save.</li><li>GitHub gives you a free public link like <b>username.github.io/ai-career-intelligence-platform</b>.</li><li>Share that link — visitors use the platform in their browser; nothing they enter leaves their device.</li></ul></article></div>'
- +'<div class="notice"><b>Honest limits of the single-file version:</b> no accounts, passwords, payments or shared database — each visitor\'s progress lives only in their open tab. That is also its strength: free to host, private by design, and easy to customise. Add a backend later only when you need saved users or subscriptions.</div>';
 }
 /* ---------- Actions ---------- */
 function toggleSkill(s){state.skills[s]=!state.skills[s];render()}
@@ -401,20 +394,15 @@ function genPolicy(){
  state.policy="# AI Acceptable-Use Policy — "+org+"\n\n1. Approved tools: staff use only AI tools approved by management for work data.\n2. Confidential data: client, student and personal data must never be pasted into public AI chatbots.\n3. Human review: AI drafts are checked by a named person before sending or publishing.\n4. Accuracy: facts, figures and citations from AI are verified against sources.\n5. Transparency: AI-assisted content is disclosed where clients or the public would reasonably expect to know.\n6. Security: MFA on all accounts; API keys stored in a password manager, never in chats or documents.\n7. Vendors: before adopting an AI tool, check data retention, training use and deletion terms.\n8. Incidents: suspected data leaks are reported to management the same day.\n\nGuidance only — obtain qualified legal and cybersecurity advice for your situation.";
  render();
 }
-function downloadReport(){
+function copyReport(){
  var top=careerScores().slice(0,5);
  var lines=["# AI Career Intelligence — Growth Report","","Name: "+(state.name||"—"),"Country: "+state.country,"Status: "+state.status,"Goal: "+state.goal,"","## Skills",skillList().join(", ")||"—","","## Top career matches"];
  top.forEach(function(r){lines.push("- "+r.c.t+" — "+r.score+"% match. Gaps: "+(r.gap.join(", ")||"none")+". Project: "+r.c.proj)});
  lines.push("","## Next steps","1. Close the top gap skill for your first-choice career.","2. Build the portfolio project.","3. Apply or pitch with proof.","4. Complete the digital safety checklist.");
- download("ai-career-growth-report.md",lines.join("\n"));
- toast("Report downloaded");
-}
-function downloadSelf(){
- download("index.html","<!doctype html>\n"+document.documentElement.outerHTML,"text/html");
- toast("index.html downloaded — upload it to GitHub");
+ copyText(lines.join("\n"));
 }
 /* ---------- Render ---------- */
-var VIEWS={home:vHome,assess:vAssess,careers:vCareers,products:vProducts,opps:vOpps,toolkit:vToolkit,automation:vAutomation,safety:vSafety,learn:vLearn,dashboard:vDashboard,file:vFile};
+var VIEWS={home:vHome,assess:vAssess,careers:vCareers,products:vProducts,opps:vOpps,toolkit:vToolkit,automation:vAutomation,safety:vSafety,learn:vLearn,dashboard:vDashboard};
 function render(){
  document.getElementById("nav").innerHTML=NAV.map(function(n){
    return '<button class="'+(state.view===n[0]?"active":"")+'" onclick="go(\''+n[0]+'\')">'+esc(n[1])+'</button>';
